@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Visor cartográfico - Vite + ArcGIS</title>
+  </head>
+  <body>
+    <arcgis-map
+      id="viewDiv"
+      basemap="satellite"
+      center="-8, 42.8"
+      zoom="8"
+    >
+      <arcgis-zoom slot="top-left"></arcgis-zoom>
+      <arcgis-fullscreen slot="top-left"></arcgis-fullscreen>
+
+      <arcgis-search slot="top-right"></arcgis-search>
+      <arcgis-expand slot="top-right">
+        <arcgis-basemap-gallery></arcgis-basemap-gallery>
+      </arcgis-expand>
+      <arcgis-expand slot="top-right">
+        <arcgis-layer-list></arcgis-layer-list>
+      </arcgis-expand>
+
+      <arcgis-expand slot="bottom-left">
+        <arcgis-distance-measurement-2d></arcgis-distance-measurement-2d>
+      </arcgis-expand>
+
+      <arcgis-expand slot="bottom-right">
+        <arcgis-legend></arcgis-legend>
+      </arcgis-expand>
+      <arcgis-expand slot="bottom-right">
+        <arcgis-coordinate-conversion></arcgis-coordinate-conversion>
+      </arcgis-expand>
+    </arcgis-map>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
