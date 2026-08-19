@@ -1,24 +1,54 @@
 {
   "compilerOptions": {
+    /* Version de JavaScript a la que TypeScript transpilara el codigo.
+       ES2023 es moderno; Vite se encarga de compatibilidad con navegadores. */
     "target": "es2023",
+    /* Sistema de modulos de salida. 'esnext' conserva import/export nativo (ESM). */
     "module": "esnext",
+    /* Librerias de tipos disponibles: ES2023 para JS moderno y DOM para APIs del navegador. */
     "lib": ["ES2023", "DOM"],
+    /* Tipos extra que carga TypeScript. 'vite/client' permite usar import.meta.env y recursos de Vite. */
     "types": ["vite/client"],
+    /* Permite importar archivos con extensiones poco comunes (css, svg, etc.) sin error de tipos. */
     "allowArbitraryExtensions": true,
+    /* Omite la comprobacion interna de los .d.ts de las dependencias; mejora velocidad y evita errores ajenos. */
     "skipLibCheck": true,
+    /* Modo estricto de TypeScript: activa noImplicitAny, strictNullChecks, etc. */
+    "strict": true,
+    /* Usa Object.defineProperty para campos publicos de clase, coherente con target moderno. */
+    "useDefineForClassFields": true,
+    /* Garantiza que cada archivo se pueda transpilar de forma aislada, requerido por esbuild. */
+    "isolatedModules": true,
+    /* Permite importar archivos JSON como modulos. */
+    "resolveJsonModule": true,
 
     /* Bundler mode */
+
+    /* Estrategia de resolucion de modulos optimizada para bundlers como Vite. */
     "moduleResolution": "bundler",
+    /* Permite escribir importaciones incluyendo la extension .ts o .tsx. */
     "allowImportingTsExtensions": true,
+    /* Obliga a usar 'import type' y 'export type' para simbolos que solo son tipos.
+       Ayuda a Vite a eliminar (tree-shake) lo que no se usa. */
     "verbatimModuleSyntax": true,
+    /* Trata todo el codigo como modulo ESM aunque no tenga import/export. */
     "moduleDetection": "force",
+    /* TypeScript no genera archivos .js; Vite es el encargado de compilar el bundle. */
     "noEmit": true,
 
     /* Linting */
+
+    /* Marca error si hay variables, funciones o importaciones locales sin usar. */
     "noUnusedLocals": true,
+    /* Marca error si una funcion recibe parametros que no utiliza. */
     "noUnusedParameters": true,
+    /* Permite solo sintaxis de TypeScript que se borra al compilar (types, interfaces).
+       Evita constructs como enum o namespace que generan codigo en runtime. */
     "erasableSyntaxOnly": true,
+    /* Obliga a terminar cada 'case' de un switch con break/return/throw; evita caer al siguiente. */
     "noFallthroughCasesInSwitch": true
   },
+
+  /* Indica a TypeScript que solo analice la carpeta src. */
   "include": ["src"]
 }

@@ -1,49 +1,13 @@
-import MapImageLayer from '@arcgis/core/layers/MapImageLayer.js'
-import WMSLayer from '@arcgis/core/layers/WMSLayer.js'
-import FeatureLayer from '@arcgis/core/layers/FeatureLayer.js'
-import type Layer from '@arcgis/core/layers/Layer.js'
-import GeoJSONLayer from '@arcgis/core/layers/GeoJSONLayer.js'
-import CustomContent from '@arcgis/core/popup/content/CustomContent.js'
-import SimpleRenderer from '@arcgis/core/renderers/SimpleRenderer.js'
-import PictureMarkerSymbol from '@arcgis/core/symbols/PictureMarkerSymbol.js'
 import type Graphic from '@arcgis/core/Graphic.js'
 import Point from '@arcgis/core/geometry/Point.js'
 import { webMercatorToGeographic } from '@arcgis/core/geometry/support/webMercatorUtils.js'
-
-// Configuración de una capa del mapa.
-export interface LayerConfig {
-  id: string
-  type: 'map-image' | 'wms' | 'geojson' | 'feature'
-  url: string
-  title: string
-  visible?: boolean
-  layers?: LayerConfig[]
-}
-
-// Capas de terceros disponibles en la aplicación.
-export const thirdPartyLayers: LayerConfig[] = [
-  {
-    id: 'xunta-hidrografia',
-    type: 'map-image',
-    url: 'https://ideg.xunta.gal/servizos/rest/services/Hidrografia/Hidrografia/MapServer',
-    title: 'Hidrografía Xunta de Galicia',
-    visible: false,
-  },
-  {
-    id: 'esri-playas',
-    type: 'feature',
-    url: 'https://services1.arcgis.com/nCKYwcSONQTkPA4K/ArcGIS/rest/services/Playas_2015/FeatureServer/0',
-    title: 'Playas España',
-    visible: true,
-  }
-]
+import { fetchWeather } from '../services/weather'
 
 interface FieldConfig {
   label: string
   visible: boolean
 }
 
-// Diccionario de nombres legibles para los campos del servicio.
 const fieldLabels: Record<string, FieldConfig> = {
   Comunidad_: { label: 'Comunidad autónoma',                  visible: true  },
   Provincia:  { label: 'Provincia',                           visible: true  },
@@ -115,23 +79,7 @@ const fieldLabels: Record<string, FieldConfig> = {
   URL_MAGRAM: { label: 'URL MAGRAM',                          visible: false },
 }
 
-async function fetchWeather(lat: number, lon: number): Promise<string> {
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&timezone=Europe/Madrid`
-  try {
-    const res = await fetch(url)
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status}`)
-    }
-    const data = await res.json()
-    const w = data.current_weather
-    return `Tiempo actual: ${w.temperature}°C, viento ${w.windspeed} km/h`
-  } catch {
-    return 'No se pudo obtener la información meteorológica'
-  }
-}
-
-// Genera el contenido HTML del popup para una entidad de playa.
-async function createBeachPopupContent(feature: Graphic): Promise<string> {
+export async function createBeachPopupContent(feature: Graphic): Promise<string> {
   const attrs = feature.attributes as Record<string, unknown>
   const hiddenFields = ['OBJECTID', 'FID', 'GlobalID', 'Shape', 'shape']
   const rows = Object.entries(attrs)
@@ -161,89 +109,4 @@ async function createBeachPopupContent(feature: Graphic): Promise<string> {
   }
 
   return `${weather}<hr><table>${rows}</table>`
-}
-
-// Crea un símbolo de chincheta SVG azul claro para las playas.
-function createBeachMarker(): SimpleRenderer {
-  const fillColor = '#5DADE2'
-  const strokeColor = '#2874A6'
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -5 110 150" width="25" height="41">
-    <path d="M50,0 C22.4,0 0,22.4 0,50 C0,77.6 50,150 50,150 C50,150 100,77.6 100,50 C100,22.4 77.6,0 50,0 Z"
-      fill="${fillColor}" stroke="${strokeColor}" stroke-width="5" />
-    <circle cx="50" cy="50" r="20" fill="white" stroke="${strokeColor}" />
-  </svg>`
-  const encodedSvg = encodeURIComponent(svg)
-    .replace(/'/g, '%27')
-    .replace(/"/g, '%22')
-  const iconUrl = `data:image/svg+xml;charset=UTF-8,${encodedSvg}`
-
-  return new SimpleRenderer({
-    symbol: new PictureMarkerSymbol({
-      url: iconUrl,
-      width: 25,
-      height: 41,
-    }),
-  })
-}
-
-// Crea una instancia de capa de ArcGIS a partir de su configuración.
-export function createLayer(config: LayerConfig): Layer {
-  switch (config.type) {
-    // Crea una capa de imágenes de mapa.
-    case 'map-image':
-      return new MapImageLayer({
-        id: config.id,
-        url: config.url,
-        title: config.title,
-        visible: config.visible ?? true,
-      })
-    // Crea una capa WMS.
-    case 'wms':
-      return new WMSLayer({
-        id: config.id,
-        url: config.url,
-        title: config.title,
-        visible: config.visible ?? true,
-      })
-    // Crea una capa GeoJSON con popup en español.
-    case 'geojson':
-      return new GeoJSONLayer({
-        id: config.id,
-        url: config.url,
-        title: config.title,
-        visible: config.visible ?? true,
-        renderer: createBeachMarker(),
-        popupTemplate: {
-          title: '{name}',
-          content: [
-            new CustomContent({
-              outFields: ['*'],
-              creator: (event: { graphic: Graphic }) =>
-                createBeachPopupContent(event.graphic),
-            }),
-          ],
-        },
-      })
-    // Crea una capa de entidades de ArcGIS con chincheta y popup.
-    case 'feature':
-      return new FeatureLayer({
-        id: config.id,
-        url: config.url,
-        title: config.title,
-        visible: config.visible ?? true,
-        renderer: createBeachMarker(),
-        popupTemplate: {
-          title: 'Información de la playa',
-          content: [
-            new CustomContent({
-              outFields: ['*'],
-              creator: (event: { graphic: Graphic }) =>
-                createBeachPopupContent(event.graphic),
-            }),
-          ],
-        },
-      })
-    default:
-      throw new Error(`Unsupported layer type: ${config.type}`)
-  }
 }

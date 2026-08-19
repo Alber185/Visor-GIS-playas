@@ -10,12 +10,14 @@ import '@arcgis/map-components/components/arcgis-zoom'
 import '@arcgis/map-components/components/arcgis-fullscreen'
 import '@arcgis/map-components/components/arcgis-distance-measurement-2d'
 import '@arcgis/map-components/components/arcgis-coordinate-conversion'
+import './Components/UTMcoordinates'
 
 import Basemap from '@arcgis/core/Basemap.js'
 import LocalBasemapsSource from '@arcgis/core/widgets/BasemapGallery/support/LocalBasemapsSource.js'
 import type { ArcgisMap } from '@arcgis/map-components/components/arcgis-map'
 import type { ArcgisBasemapGallery } from '@arcgis/map-components/components/arcgis-basemap-gallery'
-import { createLayer, thirdPartyLayers } from './layers.config'
+import { createLayer } from './layers/factory'
+import { thirdPartyLayers } from './config/layers'
 
 const viewElement = document.getElementById('viewDiv') as ArcgisMap | null
 const basemapGallery = document.querySelector('arcgis-basemap-gallery') as ArcgisBasemapGallery | null
@@ -34,11 +36,9 @@ function configureBasemapGallery(): void {
 
 // Se añaden las capas de terceros
 function addThirdPartyLayers(): void {
-  console.log('addThirdPartyLayers - ready:', viewElement?.ready, 'map:', viewElement?.map != null)
   if (!viewElement?.ready || !viewElement.map) return
 
   for (const config of thirdPartyLayers) {
-    console.log('Añadiendo capa:', config.id, config.type)
     viewElement.map.layers.add(createLayer(config))
   }
 }
