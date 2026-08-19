@@ -20,7 +20,7 @@ class UtmCoordinatesElement extends HTMLElement {
 
   private render() {
     this.innerHTML = `
-      <div class="utm-coords" style="padding: 4px 8px; background: rgba(255,255,255,0.9); font-family: sans-serif; font-size: 12px; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,0.3);">
+      <div class="utm-coords" style="padding: 4px 8px; margin-bottom: 4px; background: rgba(255,255,255,0.9); font-family: sans-serif; font-size: 12px; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,0.3);">
         <span class="utm-label" style="font-weight: bold;">UTM:</span>
         <span class="utm-value">--</span>
       </div>
@@ -67,7 +67,7 @@ class UtmCoordinatesElement extends HTMLElement {
     const wkid = geographic.latitude >= 0 ? 32600 + zone : 32700 + zone
     const utm = projectOperator.execute(geographic, new SpatialReference({ wkid })) as Point | null | undefined
     if (!utm) return '--'
-    return `Zona ${zone} · ${utm.x.toFixed(0)} m E · ${utm.y.toFixed(0)} m N`
+    return `Zona ${zone} · X ${utm.x.toFixed(0)} · Y ${utm.y.toFixed(0)}`
   }
 }
 
